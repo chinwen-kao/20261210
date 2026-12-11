@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>幼稚園數數樂園</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>幼稚園數數樂園</h1></header>
+<main id="app">
+  <div class="game-layout">
+    <section id="h5p-area" aria-labelledby="question-title">
+      <h2 id="question-title">看看題目，選是或不是</h2>
+      <div id="h5p-container"></div>
+    </section>
+    <section id="p5-area" aria-labelledby="count-title">
+      <h2 id="count-title">點一點，數數看！</h2>
+      <p id="count-display" aria-live="polite">你數到 0 個圓圈</p>
+      <div id="canvas-container"></div>
+      <p id="game-message" aria-live="polite">按圓圈就可以開始數數喔！</p>
+    </section>
+  </div>
+  <section id="records-area" aria-labelledby="records-title">
+    <div class="records-heading">
+      <div>
+        <h2 id="records-title">答題小記錄</h2>
+        <p id="score-summary" aria-live="polite">答對 0 題，共 0 題</p>
+      </div>
+      <div class="record-actions">
+        <button id="export-records" type="button">匯出 CSV</button>
+        <button id="clear-records" type="button" class="secondary-button">清空記錄</button>
+      </div>
+    </div>
+    <div class="records-table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">時間</th><th scope="col">題目</th><th scope="col">結果</th><th scope="col">答題秒數</th></tr>
+        </thead>
+        <tbody id="records-list">
+          <tr><td colspan="4" class="empty-records">還沒有答題記錄</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script src="lib/p5.min.js"></script>
+<script src="h5p-player/main.bundle.js"></script>
+<script>
+// 老師已寫好：載入 H5P（不要改這一段，除非需求卡要你加 customCss 或 contentUserData）
+const H5P_PATH = 'h5p/count-tf';
+window.h5pReady = (async () => {
+  const el = document.getElementById('h5p-container');
+  try {
+    const ok = await fetch(H5P_PATH + '/h5p.json').then(r => r.ok).catch(() => false);
+    if (!ok) { el.innerHTML = '<p class="warn">找不到 ' + H5P_PATH + '/h5p.json：請確認老師的 H5P 內容已放進 h5p 資料夾，並用 Live Server 開啟（不能直接點兩下開檔）。</p>'; return null; }
+    await new H5PStandalone.H5P(el, {
+      h5pJsonPath: H5P_PATH,
+      frameJs: 'h5p-player/frame.bundle.js',
+      frameCss: 'h5p-player/styles/h5p.css'
+    });
+    return el.querySelector('iframe');
+  } catch (e) { el.innerHTML = '<p class="warn">H5P 載入失敗：' + e.message + '</p>'; return null; }
+})();
+</script>
+<script src="bridge.js"></script>
+<script src="sketch.js"></script>
+</body>
+</html>
